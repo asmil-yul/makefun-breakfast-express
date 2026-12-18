@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakfast Express — Duel on the Runaway Dining Car</title>
+<style>
+  :root{
+    --cream:#fff6e3; --paper:#fffdf4; --ink:#2b2118; --tomato:#e2483d; --tomato-d:#b92e26;
+    --teal:#12808a; --teal-d:#0b5a63; --mustard:#f2b234; --berry:#8e4a9e; --leaf:#4c9a52;
+    --shadow:0 6px 0 rgba(43,33,24,.18), 0 14px 28px rgba(43,33,24,.22);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-user-select:none; user-select:none;}
+  html,body{height:100%;}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif; color:var(--ink); overflow:hidden;
+    background:linear-gradient(180deg,#bfe6ef 0%,#e8f6ee 34%,#f7e8c3 62%,#eecfa0 100%);
+  }
+  /* scrolling countryside seen through the dining-car windows */
+  #windows{position:fixed; inset:0; overflow:hidden; pointer-events:none;}
+  .hills{position:absolute; left:0; width:200%; height:46%; bottom:34%;
+    background:radial-gradient(ellipse 340px 130px at 180px 100%, #8fce8f 98%, transparent),
+               radial-gradient(ellipse 420px 160px at 720px 100%, #77bd84 98%, transparent),
+               radial-gradient(ellipse 340px 130px at 1460px 100%, #8fce8f 98%, transparent),
+               radial-gradient(ellipse 420px 160px at 2000px 100%, #77bd84 98%, transparent);
+    animation:scroll 26s linear infinite;}
+  .poles{position:absolute; left:0; width:200%; height:52%; bottom:30%;
+    background:repeating-linear-gradient(90deg, transparent 0 238px, rgba(90,64,40,.55) 238px 246px, transparent 246px 480px);
+    animation:scroll 7s linear infinite;}
+  .sun{position:absolute; top:26px; right:120px; width:74px; height:74px; border-radius:50%;
+    background:radial-gradient(circle,#fff3b0 0 55%,#ffd95e 70%,rgba(255,217,94,0) 72%);}
+  @keyframes scroll{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+  #car{position:fixed; inset:0; display:flex; flex-direction:column;
+    background:linear-gradient(180deg, rgba(255,246,227,.25), rgba(255,246,227,0) 30%),
+               repeating-linear-gradient(90deg, transparent 0 318px, rgba(120,72,32,.16) 318px 330px, transparent 330px 640px);
+    border-top:14px solid #7a4a22; border-bottom:10px solid #7a4a22;}
+  /* ---------- header ---------- */
+  header{height:46px; flex:0 0 46px; display:flex; align-items:center; gap:14px; padding:0 16px;
+    background:linear-gradient(180deg,#fdf3d8,#f6e3b4); border-bottom:3px solid #7a4a22;}
+  .logo{font-weight:900; letter-spacing:.5px; font-size:19px; color:var(--tomato-d); white-space:nowrap;}
+  .logo span{color:var(--teal-d);}
+  .pill{background:var(--paper); border:2px solid var(--ink); border-radius:999px; padding:2px 12px;
+    font-weight:800; font-size:14px; box-shadow:0 3px 0 rgba(43,33,24,.25); white-space:nowrap;}
+  .pill b{color:var(--tomato-d);}
+  header .spacer{flex:1;}
+  .hbtn{cursor:pointer; font:inherit; font-weight:800; font-size:13px; background:var(--mustard);
+    border:2px solid var(--ink); border-radius:10px; padding:4px 12px; box-shadow:0 3px 0 rgba(43,33,24,.35);}
+  .hbtn:hover{filter:brightness(1.07);} .hbtn:active{transform:translateY(2px); box-shadow:none;}
+  /* ---------- main table ---------- */
+  #table{flex:1; display:grid; grid-template-columns:224px 1fr 196px; gap:12px; padding:10px 14px 4px; min-height:0;}
+  .panel{background:rgba(255,253,244,.94); border:3px solid var(--ink); border-radius:16px; box-shadow:var(--shadow); padding:10px 12px;}
+  .chef{display:flex; gap:10px; align-items:center;}
+  .chef svg{flex:0 0 62px;}
+  .chef .who{font-weight:900; font-size:17px; line-height:1.05;}
+  .chef .role{font-size:11.5px; font-weight:700; color:#7a5c38; text-transform:uppercase; letter-spacing:.6px;}
+  .hearts{font-size:19px; letter-spacing:1px; margin:6px 0 2px;}
+  .hearts .lost{opacity:.18; filter:grayscale(1);}
+  .hpnum{font-weight:900; font-size:15px;}
+  .shield{display:inline-block; background:var(--teal); color:#fff; border:2px solid var(--ink);
+    border-radius:999px; padding:0 9px; font-weight:900; font-size:13px; margin-left:6px;}
+  .intent{margin-top:8px; background:#ffe9d6; border:2px dashed var(--tomato); border-radius:12px; padding:7px 9px;}
+  .intent .cap{font-size:10.5px; font-weight:900; letter-spacing:1px; color:var(--tomato-d); text-transform:uppercase;}
+  .intent .what{font-weight:900; font-size:16px; line-height:1.15;}
+  .intent .sub{font-size:12px; font-weight:700; color:#7a5c38;}
+  .opp-hand{display:flex; gap:5px; margin-top:9px;}
+  .back{width:34px; height:48px; border-radius:6px; border:2px solid var(--ink);
+    background:repeating-linear-gradient(45deg,var(--tomato) 0 7px,#f6e3b4 7px 14px);
+    display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 3px 0 rgba(43,33,24,.3);}
+  .stat-row{display:flex; justify-content:space-between; font-weight:800; font-size:13.5px; padding:3px 0; border-bottom:1px dotted #cbb27f;}
+  .steam{font-size:19px; letter-spacing:1px; color:var(--teal-d); font-weight:900;}
+  .steam .off{opacity:.16; filter:grayscale(1);}
+  .combo-meter{display:flex; gap:5px; margin:6px 0 2px;}
+  .combo-dot{flex:1; height:14px; border:2px solid var(--ink); border-radius:7px; background:#efe3c8;}
+  .combo-dot.on{background:linear-gradient(180deg,#ffd95e,var(--mustard));}
+  .combo-label{font-size:12px; font-weight:900; color:var(--teal-d);}
+  /* centre serving area */
+  #stage{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0;}
+  #dome{position:relative; width:min(580px,98%); background:linear-gradient(180deg,rgba(255,253,244,.96),rgba(255,240,205,.96));
+    border:3px solid var(--ink); border-radius:20px; box-shadow:var(--shadow); padding:8px 16px 8px; text-align:center;}
+  #dome .cap{font-size:11px; font-weight:900; letter-spacing:2px; color:#7a5c38; text-transform:uppercase;}
+  #served{display:flex; gap:10px; justify-content:center; align-items:center; min-height:62px; margin-top:4px;}
+  .served-card{width:96px; height:62px; border-radius:10px; border:2.5px solid var(--ink); padding:5px 7px;
+    text-align:left; box-shadow:0 4px 0 rgba(43,33,24,.25); animation:serve .35s cubic-bezier(.2,1.6,.4,1);}
+  .served-card .nm{font-weight:900; font-size:12.5px; line-height:1.05;}
+  .served-card .fx{font-size:11.5px; font-weight:800; color:#5c4630;}
+  @keyframes serve{from{transform:translateY(46px) rotate(-6deg) scale(.7); opacity:0} to{transform:none; opacity:1}}
+  #log{font-weight:800; font-size:14.5px; min-height:20px; text-align:center; text-shadow:0 1px 0 #fff8;}
+  #log b{color:var(--tomato-d);}
+  #endturn{cursor:pointer; font:inherit; font-weight:900; font-size:19px; letter-spacing:.4px; color:#fff;
+    background:linear-gradient(180deg,#f0564a,var(--tomato-d)); border:3px solid var(--ink); border-radius:16px;
+    padding:7px 30px; box-shadow:0 6px 0 rgba(43,33,24,.4);}
+  #endturn:hover{filter:brightness(1.08);} #endturn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(43,33,24,.4);}
+  #endturn:disabled{opacity:.45; cursor:default;}
+  .keys{font-size:11.5px; font-weight:700; color:#5c4630; text-align:center;}
+  kbd{background:var(--paper); border:1.5px solid var(--ink); border-bottom-width:3px; border-radius:5px; padding:0 5px; font-family:inherit; font-weight:900;}
+  .float{position:absolute; font-weight:900; font-size:30px; pointer-events:none; z-index:30;
+    text-shadow:2px 2px 0 #fff, -1px -1px 0 #fff; animation:floatUp 1.05s ease-out forwards;}
+  @keyframes floatUp{from{transform:translateY(0) scale(.8); opacity:0} 18%{opacity:1; transform:translateY(-14px) scale(1.15)}
+    to{transform:translateY(-72px) scale(1); opacity:0}}
+  .shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:none} 20%{transform:translateX(-7px) rotate(-1deg)} 45%{transform:translateX(6px)}
+    70%{transform:translateX(-4px)} 88%{transform:translateX(2px)}}
+  /* ---------- hand ---------- */
+  #handwrap{flex:0 0 172px; display:flex; flex-direction:column; align-items:center; padding:2px 10px 8px;}
+  #handlabel{font-size:11px; font-weight:900; letter-spacing:2px; color:#5c4630; text-transform:uppercase; margin-bottom:3px;}
+  #hand{display:flex; gap:12px; justify-content:center; align-items:flex-end;}
+  .card{position:relative; width:150px; height:150px; border-radius:14px; border:3px solid var(--ink);
+    padding:8px 10px 7px; cursor:pointer; box-shadow:var(--shadow); text-align:left; font:inherit;
+    transition:transform .14s ease, filter .14s ease; background:var(--paper);}
+  .card:hover,.card.sel{transform:translateY(-16px) rotate(-1deg); filter:brightness(1.04); z-index:5;}
+  .card.unaffordable{filter:grayscale(.55) brightness(.92); cursor:not-allowed;}
+  .card.unaffordable:hover{transform:none;}
+  .card .top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .cost{width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#bfeef2,var(--teal));
+    border:2.5px solid var(--ink); color:#fff; font-weight:900; font-size:19px; display:flex; align-items:center; justify-content:center;
+    text-shadow:1px 1px 0 rgba(0,0,0,.35);}
+  .flavour{font-weight:900; font-size:30px; line-height:1; color:var(--tomato-d);}
+  .flavour small{display:block; font-size:8.5px; letter-spacing:1px; color:#7a5c38; text-align:right;}
+  .card .art{height:31px; display:flex; align-items:center; justify-content:center; margin:0;}
+  .card .name{font-weight:900; font-size:14.5px; line-height:1.05; min-height:30px; display:block;}
+  .card .suitline{font-size:10px; display:block; font-weight:900; letter-spacing:1.2px; text-transform:uppercase;}
+  .card .fx{font-size:11.5px; display:block; font-weight:700; line-height:1.18; color:#4c3a26;}
+  .card .hotkey{position:absolute; right:7px; bottom:6px; font-size:10.5px; font-weight:900; color:#a07c4c;}
+  .suit-soup{background:linear-gradient(180deg,#ffe3d9,#fff3e2);} .suit-soup .suitline{color:var(--tomato-d);}
+  .suit-grill{background:linear-gradient(180deg,#ffe9c4,#fff6df);} .suit-grill .suitline{color:#b06f00;}
+  .suit-pastry{background:linear-gradient(180deg,#f3e0f7,#fdf0f6);} .suit-pastry .suitline{color:var(--berry);}
+  .suit-coffee{background:linear-gradient(180deg,#dff2ee,#f2fbf2);} .suit-coffee .suitline{color:var(--teal-d);}
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center;
+    background:rgba(43,33,24,.34); padding:14px;}
+  .overlay.show{display:flex;}
+  .sheet{background:linear-gradient(180deg,#fffaf0,#ffefc9); border:4px solid var(--ink); border-radius:24px;
+    box-shadow:0 10px 0 rgba(43,33,24,.3), 0 30px 60px rgba(0,0,0,.35); padding:20px 30px; text-align:center;
+    max-width:880px; width:100%; max-height:100%; overflow:auto; animation:pop .35s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes pop{from{transform:scale(.88) translateY(18px); opacity:0} to{transform:none; opacity:1}}
+  .title-big{font-size:56px; font-weight:900; letter-spacing:.5px; line-height:.95; color:var(--tomato-d);
+    text-shadow:3px 3px 0 var(--mustard), 6px 6px 0 rgba(43,33,24,.22);}
+  .title-big span{color:var(--teal-d);}
+  .subtitle{font-size:17px; font-weight:800; color:#5c4630; margin:6px 0 12px;}
+  .menu{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:10px 0;}
+  .bigbtn{cursor:pointer; font:inherit; font-weight:900; font-size:18px; border:3px solid var(--ink); border-radius:15px;
+    padding:11px 24px; box-shadow:0 5px 0 rgba(43,33,24,.4); background:var(--mustard);}
+  .bigbtn.primary{background:linear-gradient(180deg,#f0564a,var(--tomato-d)); color:#fff;}
+  .bigbtn.teal{background:linear-gradient(180deg,#1a9aa6,var(--teal-d)); color:#fff;}
+  .bigbtn:hover{filter:brightness(1.08);} .bigbtn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(43,33,24,.4);}
+  .howto{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0 4px; text-align:left;}
+  .howto div{background:var(--paper); border:2px solid var(--ink); border-radius:13px; padding:8px 11px; font-size:13px; font-weight:700; line-height:1.3;}
+  .howto b{display:block; font-size:13.5px; margin-bottom:2px;}
+  .chefrow{display:flex; gap:10px; justify-content:center; margin-top:10px;}
+  .chefchip{background:var(--paper); border:2.5px solid var(--ink); border-radius:14px; padding:7px 14px; font-weight:900; font-size:14px;}
+  .chefchip small{display:block; font-weight:700; color:#7a5c38; font-size:11.5px;}
+  .chefchip.done{background:#dff3d8;} .chefchip.now{outline:3px solid var(--mustard);}
+  .verdict{font-size:52px; font-weight:900; line-height:1;}
+  .verdict.win{color:var(--leaf); text-shadow:3px 3px 0 var(--mustard);}
+  .verdict.lose{color:var(--tomato-d); text-shadow:3px 3px 0 #f3c1a8;}
+  .scoreline{font-size:18px; font-weight:900; margin:8px 0;}
+  .stars{font-size:34px; letter-spacing:6px;}
+  @media (max-height:560px){ .title-big{font-size:42px;} .sheet{padding:13px 24px;} .howto div{font-size:12px;} }
+</style>
+</head>
+<body>
+<div id="windows"><div class="sun"></div><div class="hills"></div><div class="poles"></div></div>
+<div id="car">
+  <header>
+    <div class="logo">BREAKFAST <span>EXPRESS</span></div>
+    <div class="pill" id="round-pill">Course <b>1</b></div>
+    <div class="pill" id="score-pill">Score <b>0</b></div>
+    <div class="pill" id="chef-pill">vs <b>Pip the Sous</b></div>
+    <div class="spacer"></div>
+    <button class="hbtn" id="help-btn">? How to play</button>
+    <button class="hbtn" id="sound-btn">♪ Sound on</button>
+    <button class="hbtn" id="restart-btn">↻ Restart</button>
+  </header>
+
+  <div id="table">
+    <section class="panel" id="opp-panel" aria-label="Opponent chef">
+      <div class="chef"><span id="opp-face"></span>
+        <div><div class="who" id="opp-name">Pip the Sous</div><div class="role" id="opp-role">Rival chef · Car 3</div></div>
+      </div>
+      <div class="hearts" id="opp-hearts"></div>
+      <div><span class="hpnum" id="opp-hp"></span><span class="shield" id="opp-shield" style="display:none"></span></div>
+      <div class="intent"><div class="cap">Chef intends</div><div class="what" id="intent-what">—</div><div class="sub" id="intent-sub"></div></div>
+      <div class="opp-hand" id="opp-hand" aria-label="Opponent hand"></div>
+    </section>
+
+    <section id="stage">
+      <div id="dome"><div class="cap">— Now serving · this course —</div><div id="served"></div></div>
+      <div id="log">All aboard! Play a dish, then ring for service.</div>
+      <button id="endturn">♪ Ring for service · End turn</button>
+      <div class="keys"><kbd>1</kbd>–<kbd>5</kbd> play a dish · <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd> choose · <kbd>Space</kbd> end turn · <kbd>H</kbd> help · <kbd>M</kbd> mute</div>
+    </section>
+
+    <section class="panel" id="you-panel" aria-label="You">
+      <div class="chef"><span id="you-face"></span>
+        <div><div class="who">You</div><div class="role">Head chef · Car 1</div></div>
+      </div>
+      <div class="hearts" id="you-hearts"></div>
+      <div><span class="hpnum" id="you-hp"></span><span class="shield" id="you-shield" style="display:none"></span></div>
+      <div class="stat-row"><span>Steam (energy)</span><span class="steam" id="steam"></span></div>
+      <div class="combo-label" id="combo-label">Course combo: serve matching suits!</div>
+      <div class="combo-meter" id="combo-meter"><div class="combo-dot"></div><div class="combo-dot"></div><div class="combo-dot"></div><div class="combo-dot"></div></div>
+      <div class="stat-row"><span>Deck</span><span id="deck-n">0</span></div>
+      <div class="stat-row"><span>Discard</span><span id="discard-n">0</span></div>
+      <div class="stat-row"><span>Full menus</span><span id="menu-n">0</span></div>
+    </section>
+  </div>
+
+  <div id="handwrap">
+    <div id="handlabel">Your hand — click a dish to serve it</div>
+    <div id="hand"></div>
+  </div>
+</div>
+
+<div class="overlay" id="title-screen"><div class="sheet">
+  <div class="title-big">BREAKFAST <span>EXPRESS</span></div>
+  <div class="subtitle">A card duel on the runaway dining car — out-cook three rival chefs before the last stop!</div>
+  <div class="menu">
+    <button class="bigbtn primary" id="campaign-btn">▶ Campaign · 3 chefs</button>
+    <button class="bigbtn teal" id="quick-btn">Quick duel</button>
+    <button class="bigbtn" id="how-btn">How to play</button>
+  </div>
+  <div class="howto" id="howto">
+    <div><b>♨ Spend steam</b>Each dish costs steam (blue bubble). Steam refills and grows every course, 3 → 6.</div>
+    <div><b>♥ Serve flavour</b>The big red number is flavour — damage to the rival chef. Shields (lids) block it first.</div>
+    <div><b>✦ Chain a course</b>Matching suits in a row build a combo: +2 flavour each step, draw a card at ×3.</div>
+    <div><b>◎ Read the intent</b>The chef's next move is always shown. Block the big hits, race the heals.</div>
+  </div>
+  <div class="chefrow" id="chefrow"></div>
+</div></div>
+
+<div class="overlay" id="end-screen"><div class="sheet">
+  <div class="stars" id="end-stars">★★★</div>
+  <div class="verdict win" id="end-verdict">SERVICE!</div>
+  <div class="subtitle" id="end-sub"></div>
+  <div class="scoreline" id="end-score"></div>
+  <div class="chefrow" id="end-chefrow"></div>
+  <div class="menu">
+    <button class="bigbtn primary" id="next-btn">Next chef ▶</button>
+    <button class="bigbtn teal" id="again-btn">Play again</button>
+    <button class="bigbtn" id="menu-btn">Menu</button>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+/* ================= Breakfast Express =================
+   Original card duel: spend steam, serve dishes, chain suit combos,
+   read the rival chef's intent. One self-contained file, no network. */
+const $ = id => document.getElementById(id);
+const SUITS = {
+  soup:   {label:"Soup",   icon:"bowl",  color:"#e2483d"},
+  grill:  {label:"Grill",  icon:"pan",   color:"#e08a00"},
+  pastry: {label:"Pastry", icon:"cake",  color:"#8e4a9e"},
+  coffee: {label:"Coffee", icon:"cup",   color:"#12808a"},
+};
+/* name, suit, cost(steam), flavour(damage), effect text, effect code */
+const MENU = [
+  ["Tomato Thunder Soup","soup",1,4,"Serve 4 flavour.",""],
+  ["Midnight Miso","soup",1,3,"Serve 3. Draw 1 card.","draw1"],
+  ["Golden Broth Shield","soup",1,0,"Gain 6 lid (shield).","shield6"],
+  ["Volcano Ramen","soup",3,9,"Serve 9. Rival simmers: +2 next course.","burn2"],
+  ["Cloud Dumpling Soup","soup",2,5,"Serve 5. Heal 3 hearts.","heal3"],
+  ["Sizzling Skillet Eggs","grill",1,5,"Serve 5 flavour.",""],
+  ["Bacon Lightning","grill",2,8,"Serve 8 flavour.",""],
+  ["Cast-Iron Lid","grill",1,0,"Gain 8 lid (shield).","shield8"],
+  ["Pepper Volcano Steak","grill",3,11,"Serve 11. Lose 2 hearts (spicy!).","self2"],
+  ["Honey-Glazed Ham","grill",2,6,"Serve 6. Gain 2 steam next course.","steam2"],
+  ["Berry Brioche Bomb","pastry",2,7,"Serve 7 flavour.",""],
+  ["Croissant Cannon","pastry",1,4,"Serve 4. Draw 1 card.","draw1"],
+  ["Custard Comfort","pastry",1,0,"Heal 6 hearts.","heal6"],
+  ["Wedding Cake Catapult","pastry",4,14,"Serve a glorious 14 flavour.",""],
+  ["Cinnamon Swirl Trap","pastry",2,4,"Serve 4. Rival's next hit −4.","weaken4"],
+  ["Espresso Express","coffee",0,2,"Serve 2. Gain 1 steam now.","steam1"],
+  ["Double Shot Duel","coffee",1,5,"Serve 5 flavour.",""],
+  ["Cappuccino Cloud","coffee",2,3,"Serve 3. Gain 5 lid.","shield5"],
+  ["Midnight Roast","coffee",2,6,"Serve 6. Draw 1 card.","draw1"],
+  ["Turbo Turkish Coffee","coffee",3,10,"Serve 10. Draw 1 card.","draw1"],
+];
+const CHEFS = [
+  {name:"Pip the Sous", role:"Rival chef · Car 3", hp:30, skill:.55, face:"pip",
+   lines:{hit:"Pip squeaks: “My soup!”", win:"Pip applauds with both ladles."}},
+  {name:"Madame Brûlée", role:"Rival chef · Car 2", hp:40, skill:.78, face:"madame",
+   lines:{hit:"Madame Brûlée raises one eyebrow.", win:"“Mon dieu… a worthy palate.”"}},
+  {name:"Grandma Conductor", role:"Final chef · Engine car", hp:52, skill:1, face:"grandma",
+   lines:{hit:"Grandma Conductor just smiles.", win:"“Tickets, please — champion's table!”"}},
+];
+/* tiny original SVG faces + suit icons */
+function faceSVG(kind){
+  const skin="#ffd9b3", hat='<path d="M14 26 q-8-16 8-18 q2-9 12-9 q10 0 12 9 q16 2 8 18 z" fill="#fffdf4" stroke="#2b2118" stroke-width="2.5"/><rect x="13" y="24" width="42" height="7" rx="3" fill="#fffdf4" stroke="#2b2118" stroke-width="2.5"/>';
+  const extra = kind==="pip" ? '<circle cx="34" cy="52" r="3.4" fill="#e2483d"/><path d="M22 62 q12 8 24 0" stroke="#2b2118" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    : kind==="madame" ? '<path d="M24 60 q10-6 20 0 q-10 7-20 0" fill="#c2275c"/><circle cx="52" cy="46" r="2.4" fill="#2b2118"/><path d="M18 40 q6-4 11 0 M40 38 q6-4 11 0" stroke="#2b2118" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="25" cy="44" r="8" fill="none" stroke="#12808a" stroke-width="2.5"/><circle cx="44" cy="44" r="8" fill="none" stroke="#12808a" stroke-width="2.5"/><path d="M33 44 h3 M24 62 q10 7 21 0" stroke="#2b2118" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  const eyes = kind==="madame" ? '<circle cx="24" cy="46" r="2.6" fill="#2b2118"/><circle cx="45" cy="44" r="2.6" fill="#2b2118"/>'
+    : '<circle cx="25" cy="44" r="2.8" fill="#2b2118"/><circle cx="44" cy="44" r="2.8" fill="#2b2118"/>';
+  const scarf = kind==="grandma" ? "#12808a" : kind==="madame" ? "#8e4a9e" : "#e2483d";
+  return `<svg width="62" height="74" viewBox="0 0 68 74" aria-hidden="true">${hat}
+    <circle cx="34" cy="50" r="19" fill="${skin}" stroke="#2b2118" stroke-width="2.5"/>${eyes}${extra}
+    <path d="M18 72 q16-9 32 0 l0 2 l-32 0 z" fill="${scarf}" stroke="#2b2118" stroke-width="2"/></svg>`;
+}
+function suitSVG(suit, size){
+  const c = SUITS[suit].color, s = size||44;
+  const art = {
+    bowl:`<path d="M6 22 h52 q-3 20-26 20 q-23 0-26-20" fill="${c}" stroke="#2b2118" stroke-width="2.5"/><ellipse cx="32" cy="22" rx="26" ry="6" fill="#ffd95e" stroke="#2b2118" stroke-width="2.5"/><path d="M24 14 q3-5 0-9 M36 14 q3-5 0-9" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    pan:`<circle cx="27" cy="27" r="19" fill="#3a3a3a" stroke="#2b2118" stroke-width="2.5"/><circle cx="27" cy="27" r="13" fill="#fff6df"/><circle cx="27" cy="27" r="6.5" fill="#f2b234" stroke="#e08a00" stroke-width="2"/><rect x="44" y="23" width="18" height="8" rx="4" fill="#7a4a22" stroke="#2b2118" stroke-width="2.5"/>`,
+    cake:`<rect x="12" y="30" width="40" height="16" rx="3" fill="#f7c8e0" stroke="#2b2118" stroke-width="2.5"/><path d="M12 32 q7 8 13 0 q7 8 13 0 q7 8 14 0 l0-6 l-40 0 z" fill="#fffdf4" stroke="#2b2118" stroke-width="2"/><circle cx="32" cy="18" r="7" fill="#e2483d" stroke="#2b2118" stroke-width="2.5"/><path d="M32 11 q4-6 9-6" stroke="#4c9a52" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    cup:`<path d="M12 18 h34 l-4 28 q-13 4-26 0 z" fill="#fffdf4" stroke="#2b2118" stroke-width="2.5"/><path d="M46 23 q13 1 10 10 q-3 8-13 6" fill="none" stroke="#2b2118" stroke-width="2.5"/><ellipse cx="29" cy="18" rx="17" ry="4.5" fill="#6b4226"/><path d="M23 11 q3-5 0-8 M34 11 q3-5 0-8" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  }[SUITS[suit].icon];
+  return `<svg width="${s}" height="${s*0.78}" viewBox="0 0 64 50" aria-hidden="true">${art}</svg>`;
+}
+/* ---------- sound: tiny original WebAudio chimes ---------- */
+let audioCtx=null, muted=false;
+function tone(freq, dur, type, vol, delay){
+  if(muted) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = audioCtx.currentTime + (delay||0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol||.12, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){/* sound is optional */}
+}
+const sfx = {
+  play(){ tone(660,.12,"triangle",.14); tone(880,.16,"triangle",.12,.07); },
+  hit(){ tone(180,.18,"square",.10); tone(120,.22,"square",.08,.05); },
+  shield(){ tone(420,.14,"sine",.13); tone(630,.18,"sine",.11,.06); },
+  heal(){ [523,659,784].forEach((f,i)=>tone(f,.18,"sine",.11,i*.08)); },
+  combo(n){ [587,740,880,1175].slice(0,2+n).forEach((f,i)=>tone(f,.16,"triangle",.13,i*.06)); },
+  bell(){ tone(1568,.5,"sine",.14); tone(2093,.4,"sine",.07,.02); },
+  win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"triangle",.14,i*.13)); },
+  lose(){ [392,330,262,196].forEach((f,i)=>tone(f,.32,"sine",.12,i*.16)); },
+};
+/* ---------- game state ---------- */
+let rngState = 1234567;
+function rnd(){ rngState = (rngState*1103515245 + 12345) % 2147483648; return rngState/2147483648; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildDeck(){ const d=[]; MENU.forEach((m,i)=>{ d.push(i); if(i%3!==2) d.push(i); }); return shuffle(d); }
+let G=null;
+function newGame(chefIdx, mode, seed){
+  if(seed!==undefined) rngState = seed;
+  const chef = CHEFS[chefIdx];
+  G = { mode, chefIdx, chef, course:1, score: G&&mode==="campaign" ? G.score : 0,
+    you:{hp:30, max:30, shield:0, hand:[], deck:buildDeck(), discard:[]},
+    opp:{hp:chef.hp, max:chef.hp, shield:0, handCount:5},
+    steam:3, steamMax:3, bonusSteam:0, comboSuit:null, combo:0, suitsThisTurn:new Set(),
+    fullMenus:0, served:[], intent:null, weaken:0, burn:0, busy:false, over:false, sel:0 };
+  for(let i=0;i<5;i++) drawCard(true);
+  rollIntent();
+  $("title-screen").classList.remove("show"); $("end-screen").classList.remove("show");
+  log(`<b>${chef.name}</b> ties on an apron. Course 1 — serve something delicious!`);
+  render();
+}
+function drawCard(silent){
+  if(G.you.hand.length>=7) return;
+  if(!G.you.deck.length){ G.you.deck = shuffle(G.you.discard.splice(0)); if(!G.you.deck.length) return; }
+  G.you.hand.push(G.you.deck.pop());
+  if(!silent) log("You draw a fresh dish from the trolley.");
+}
+function rollIntent(){
+  const r = rnd(), s = G.chef.skill;
+  if(G.opp.hp <= G.opp.max*.35 && r < .3*s+.12) G.intent = {kind:"heal", n:5+Math.floor(rnd()*4), label:"Taste & recover", sub:"Heals hearts — race it or burst through!"};
+  else if(r < .3) G.intent = {kind:"shield", n:6+Math.floor(rnd()*5), label:"Raise a lid", sub:"Gains shield — flavour will bounce off."};
+  else if(r < .55) G.intent = {kind:"big", n:Math.round((8+rnd()*5)*s)+3, label:"Signature slam", sub:"One huge dish. A lid would help!"};
+  else G.intent = {kind:"hits", n:Math.round((4+rnd()*4)*s)+2, label:"Two quick bites", sub:"Two smaller dishes in a row."};
+}
+function log(html){ $("log").innerHTML = html; }
+function floatText(text, color, anchorId){
+  const a = $(anchorId).getBoundingClientRect(), el = document.createElement("div");
+  el.className="float"; el.textContent=text; el.style.color=color;
+  el.style.left=(a.left+a.width/2-30+rnd()*40-20)+"px"; el.style.top=(a.top+26)+"px";
+  document.body.appendChild(el); setTimeout(()=>el.remove(),1100);
+}
+function damage(who, n, label){
+  const t = who==="opp" ? G.opp : G.you;
+  const blocked = Math.min(t.shield, n); t.shield -= blocked;
+  const through = n - blocked; t.hp = Math.max(0, t.hp - through);
+  floatText(through>0 ? "-"+through+" ♥" : "BLOCKED!", through>0 ? "#e2483d" : "#12808a",
+            who==="opp" ? "opp-panel" : "you-panel");
+  const panel = $(who==="opp" ? "opp-panel" : "you-panel");
+  panel.classList.remove("shake"); void panel.offsetWidth; panel.classList.add("shake");
+  if(through>0) sfx.hit(); else sfx.shield();
+  return through;
+}
+function playCard(idx){
+  if(!G || G.busy || G.over) return;
+  const cardIdx = G.you.hand[idx]; if(cardIdx===undefined) return;
+  const [name,suit,cost,flavour,fx,code] = MENU[cardIdx];
+  if(cost > G.steam){ log(`Not enough steam for <b>${name}</b> — it needs ${cost}♨.`); tone(220,.15,"square",.08); return; }
+  G.steam -= cost; G.you.hand.splice(idx,1); G.you.discard.push(cardIdx);
+  /* combo: same suit as previous dish this course */
+  if(G.comboSuit===suit) G.combo++; else { G.comboSuit=suit; G.combo=1; }
+  G.suitsThisTurn.add(suit);
+  let dmg = flavour, notes=[];
+  if(flavour>0 && G.combo>=2){ dmg += (G.combo-1)*2; notes.push(`combo ×${G.combo} +${(G.combo-1)*2}`); }
+  if(G.combo===3){ drawCard(true); notes.push("combo ×3: draw 1"); }
+  if(G.suitsThisTurn.size===4){ G.fullMenus++; G.score+=50; dmg+=4; notes.push("FULL MENU +4 flavour, +50 score!"); G.suitsThisTurn.clear(); }
+  G.served.push({name,suit,fx}); if(G.served.length>4) G.served.shift();
+  sfx.play(); if(G.combo>=2) sfx.combo(G.combo);
+  if(dmg>0){ const through = damage("opp", dmg); G.score += through*10; }
+  applyEffect(code, notes);
+  G.score += 5;
+  log(`You serve <b>${name}</b>${dmg?` for <b>${dmg} flavour</b>`:""}${notes.length?" · "+notes.join(" · "):""}.`);
+  render();
+  checkEnd();
+}
+function applyEffect(code, notes){
+  if(!code) return;
+  if(code==="draw1"){ drawCard(true); notes.push("draw 1"); }
+  else if(code.startsWith("shield")){ const n=+code.slice(6); G.you.shield+=n; sfx.shield(); floatText("+"+n+" lid","#12808a","you-panel"); notes.push("+"+n+" lid"); }
+  else if(code.startsWith("heal")){ const n=+code.slice(4); G.you.hp=Math.min(G.you.max,G.you.hp+n); sfx.heal(); floatText("+"+n+" ♥","#4c9a52","you-panel"); notes.push("heal "+n); }
+  else if(code==="burn2"){ G.burn+=2; notes.push("rival simmers +2"); }
+  else if(code==="self2"){ G.you.hp=Math.max(1,G.you.hp-2); floatText("-2 ♥ spicy!","#e2483d","you-panel"); notes.push("spicy: −2 ♥"); }
+  else if(code==="steam1"){ G.steam+=1; notes.push("+1 steam"); }
+  else if(code==="steam2"){ G.bonusSteam+=2; notes.push("+2 steam next course"); }
+  else if(code==="weaken4"){ G.weaken+=4; notes.push("rival's next hit −4"); }
+}
+function endTurn(){
+  if(!G || G.busy || G.over) return;
+  G.busy=true; sfx.bell(); render();
+  setTimeout(()=>{
+    if(G.burn>0){ damage("opp", G.burn); log(`The ramen keeps simmering: <b>${G.burn} flavour</b>.`); G.burn=0; render(); if(checkEnd()) return; }
+    const it = G.intent; let msg="";
+    if(it.kind==="heal"){ G.opp.hp=Math.min(G.opp.max,G.opp.hp+it.n); floatText("+"+it.n+" ♥","#4c9a52","opp-panel"); sfx.heal(); msg=`<b>${G.chef.name}</b> tastes and recovers <b>${it.n} ♥</b>.`; }
+    else if(it.kind==="shield"){ G.opp.shield+=it.n; floatText("+"+it.n+" lid","#12808a","opp-panel"); sfx.shield(); msg=`<b>${G.chef.name}</b> raises a gleaming lid (<b>+${it.n} shield</b>).`; }
+    else {
+      const hits = it.kind==="big" ? [it.n] : [it.n, Math.max(2,it.n-2)];
+      let total=0;
+      hits.forEach(h=>{ const n=Math.max(0,h-G.weaken); G.weaken=0; total+=damage("you",n); });
+      msg=`<b>${G.chef.name}</b> serves ${it.label.toLowerCase()} — <b>${total} ♥</b> gets through!`;
+    }
+    G.opp.handCount = 4+Math.floor(rnd()*3);
+    log(msg); render();
+    if(checkEnd()) return;
+    setTimeout(()=>{
+      G.course++; G.steamMax=Math.min(6,2+G.course); G.steam=G.steamMax+G.bonusSteam; G.bonusSteam=0;
+      G.combo=0; G.comboSuit=null; G.suitsThisTurn.clear(); G.served=[];
+      drawCard(true); drawCard(true); rollIntent(); G.busy=false;
+      log(`Course ${G.course}. Fresh steam, fresh dishes — <b>${G.chef.name}</b> plans: ${G.intent.label.toLowerCase()}.`);
+      render();
+    }, 650);
+  }, 550);
+}
+function checkEnd(){
+  if(G.opp.hp<=0){ G.over=true; G.score += 200 + G.you.hp*5; sfx.win(); showEnd(true); return true; }
+  if(G.you.hp<=0){ G.over=true; sfx.lose(); showEnd(false); return true; }
+  return false;
+}
+function showEnd(won){
+  const last = G.chefIdx>=CHEFS.length-1;
+  $("end-verdict").textContent = won ? (last&&G.mode==="campaign" ? "CHAMPION CHEF!" : "SERVICE! YOU WIN") : "BURNT! YOU LOSE";
+  $("end-verdict").className = "verdict " + (won?"win":"lose");
+  $("end-stars").textContent = won ? (G.you.hp>=20?"★★★":G.you.hp>=10?"★★☆":"★☆☆") : "☆☆☆";
+  $("end-sub").textContent = won ? G.chef.lines.win : `${G.chef.name} takes the dining car… this time. The train loops back — try again!`;
+  $("end-score").textContent = `Score ${G.score} · Courses ${G.course} · Full menus ${G.fullMenus} · Hearts left ${G.you.hp}/${G.you.max}`;
+  $("next-btn").style.display = (won && G.mode==="campaign" && !last) ? "" : "none";
+  $("end-chefrow").innerHTML = chefChips(won ? G.chefIdx+1 : G.chefIdx);
+  setTimeout(()=>$("end-screen").classList.add("show"), 700);
+  render();
+}
+function chefChips(progress){
+  return CHEFS.map((c,i)=>`<div class="chefchip ${i<progress?"done":i===progress?"now":""}">${i<progress?"✓ ":""}${c.name}<small>${c.hp} ♥ · ${c.role.split("·")[1].trim()}</small></div>`).join("");
+}
+/* ---------- rendering ---------- */
+function hearts(hp,max){
+  const full = Math.ceil(hp/max*10);
+  return Array.from({length:10},(_,i)=>`<span class="${i<full?"":"lost"}">♥</span>`).join("");
+}
+function render(){
+  if(!G) return;
+  $("round-pill").innerHTML = `Course <b>${G.course}</b>`;
+  $("score-pill").innerHTML = `Score <b>${G.score}</b>`;
+  $("chef-pill").innerHTML = `vs <b>${G.chef.name}</b>`;
+  $("opp-face").innerHTML = faceSVG(G.chef.face); $("you-face").innerHTML = faceSVG("pip");
+  $("opp-name").textContent = G.chef.name; $("opp-role").textContent = G.chef.role;
+  $("opp-hearts").innerHTML = hearts(G.opp.hp,G.opp.max);
+  $("you-hearts").innerHTML = hearts(G.you.hp,G.you.max);
+  $("opp-hp").textContent = `${G.opp.hp} / ${G.opp.max} ♥`;
+  $("you-hp").textContent = `${G.you.hp} / ${G.you.max} ♥`;
+  for(const [id,v] of [["opp-shield",G.opp.shield],["you-shield",G.you.shield]]){
+    $(id).style.display = v>0 ? "" : "none"; $(id).textContent = "◉ "+v+" lid";
+  }
+  $("intent-what").textContent = `${G.intent.label}${G.intent.kind==="hits"?" ×2":""} · ${G.intent.n}`;
+  $("intent-sub").textContent = G.intent.sub + (G.weaken?` (weakened −${G.weaken})`:"") + (G.burn?` · simmering +${G.burn}`:"");
+  $("opp-hand").innerHTML = Array.from({length:G.opp.handCount},()=>`<div class="back">♨</div>`).join("");
+  $("steam").innerHTML = Array.from({length:Math.max(G.steamMax,G.steam)},(_,i)=>`<span class="${i<G.steam?"":"off"}">♨</span>`).join("") + ` ${G.steam}`;
+  $("deck-n").textContent = G.you.deck.length; $("discard-n").textContent = G.you.discard.length;
+  $("menu-n").textContent = G.fullMenus;
+  $("combo-label").textContent = G.combo>0
+    ? `Course combo ×${G.combo} — ${SUITS[G.comboSuit].label}! ${G.combo>=2?"+"+((G.combo)*2)+" flavour on the next match":"serve another "+SUITS[G.comboSuit].label+" for +2"}`
+    : "Course combo: serve matching suits in a row!";
+  [...$("combo-meter").children].forEach((d,i)=>d.classList.toggle("on", i<G.combo));
+  $("served").innerHTML = G.served.length
+    ? G.served.map(c=>`<div class="served-card suit-${c.suit}"><div class="nm">${c.name}</div><div class="fx">${SUITS[c.suit].label} · ${c.fx}</div></div>`).join("")
+    : `<div style="font-weight:800;color:#7a5c38">The silver dome waits… your first dish goes here.</div>`;
+  $("hand").innerHTML = G.you.hand.map((ci,i)=>{
+    const [name,suit,cost,flavour,fx] = MENU[ci];
+    return `<button class="card suit-${suit} ${cost>G.steam?"unaffordable":""} ${i===G.sel?"sel":""}" data-i="${i}" aria-label="${name}">
+      <span class="top"><span class="cost" title="Steam cost">${cost}</span>
+      <span class="flavour">${flavour||"—"}<small>FLAVOUR</small></span></span>
+      <span class="art">${suitSVG(suit,52)}</span>
+      <span class="name">${name}</span>
+      <span class="suitline">${SUITS[suit].label} · ${cost}♨ steam</span>
+      <span class="fx">${fx}</span><span class="hotkey">${i+1}</span></button>`;
+  }).join("");
+  [...$("hand").children].forEach(el=>el.addEventListener("click",()=>playCard(+el.dataset.i)));
+  $("endturn").disabled = G.busy || G.over;
+}
+/* ---------- controls ---------- */
+$("endturn").addEventListener("click", endTurn);
+$("campaign-btn").addEventListener("click", ()=>{ if(G) G.score=0; newGame(0,"campaign"); });
+$("quick-btn").addEventListener("click", ()=>newGame(Math.floor(rnd()*3),"quick"));
+$("how-btn").addEventListener("click", ()=>$("howto").scrollIntoView({behavior:"smooth"}));
+$("help-btn").addEventListener("click", ()=>{ $("chefrow").innerHTML=chefChips(G?G.chefIdx:0); $("title-screen").classList.add("show"); });
+$("restart-btn").addEventListener("click", ()=>{ if(G) newGame(G.chefIdx,G.mode); });
+$("sound-btn").addEventListener("click", e=>{ muted=!muted; e.target.textContent = muted?"♪ Sound off":"♪ Sound on"; });
+$("next-btn").addEventListener("click", ()=>newGame(Math.min(2,G.chefIdx+1),"campaign"));
+$("again-btn").addEventListener("click", ()=>{ if(G.mode==="campaign") G.score=0; newGame(G.mode==="campaign"?0:G.chefIdx,G.mode); });
+$("menu-btn").addEventListener("click", ()=>{ $("end-screen").classList.remove("show"); $("chefrow").innerHTML=chefChips(0); $("title-screen").classList.add("show"); });
+document.addEventListener("keydown", e=>{
+  if($("title-screen").classList.contains("show")){
+    if(e.key==="Enter") $("campaign-btn").click();
+    if(e.key.toLowerCase()==="h") $("title-screen").classList.remove("show");
+    return;
+  }
+  if(!G) return;
+  if(e.key>="1" && e.key<="7") playCard(+e.key-1);
+  else if(e.key==="ArrowRight"){ G.sel=Math.min(G.you.hand.length-1,G.sel+1); render(); }
+  else if(e.key==="ArrowLeft"){ G.sel=Math.max(0,G.sel-1); render(); }
+  else if(e.key==="Enter") playCard(G.sel);
+  else if(e.key===" "){ e.preventDefault(); endTurn(); }
+  else if(e.key.toLowerCase()==="h") $("help-btn").click();
+  else if(e.key.toLowerCase()==="m") $("sound-btn").click();
+  else if(e.key.toLowerCase()==="r") $("restart-btn").click();
+});
+/* ---------- boot + deterministic screenshot states (?shot=…) ---------- */
+const params = new URLSearchParams(location.search);
+const shot = params.get("shot");
+$("chefrow").innerHTML = chefChips(0);
+if(shot==="title"){
+  newGame(0,"campaign",42); $("title-screen").classList.add("show");
+} else if(shot==="table"){
+  newGame(1,"campaign",7);
+  /* a rich mid-duel: course 4, combo running, dishes served, both hands full */
+  G.course=4; G.steam=4; G.steamMax=6; G.score=640; G.fullMenus=1;
+  G.you.hp=23; G.you.shield=5; G.opp.hp=24; G.opp.shield=4; G.opp.handCount=5;
+  G.you.hand=[9,4,13,0,18]; G.comboSuit="grill"; G.combo=2; G.suitsThisTurn=new Set(["grill","soup"]);
+  G.served=[{name:"Sizzling Skillet Eggs",suit:"grill",fx:"Serve 5 flavour."},
+            {name:"Tomato Thunder Soup",suit:"soup",fx:"Serve 4 flavour."},
+            {name:"Bacon Lightning",suit:"grill",fx:"Serve 8 flavour."}];
+  G.intent={kind:"big",n:11,label:"Signature slam",sub:"One huge dish. A lid would help!"};
+  log("Combo ×2! One more <b>Grill</b> dish hits for +4 — but Madame Brûlée winds up an <b>11-flavour slam</b>…");
+  render();
+} else if(shot==="win"){
+  newGame(2,"campaign",9); G.course=7; G.score=1840; G.fullMenus=2; G.you.hp=17; G.opp.hp=0;
+  G.you.hand=[13,4,16,1,10]; G.served=[{name:"Wedding Cake Catapult",suit:"pastry",fx:"Serve a glorious 14 flavour."}];
+  render(); showEnd(true); $("end-screen").classList.add("show");
+} else if(shot==="lose"){
+  newGame(1,"campaign",11); G.course=6; G.score=520; G.fullMenus=1; G.you.hp=0; G.opp.hp=9;
+  G.you.hand=[2,7,12,15,3];
+  G.served=[{name:"Custard Comfort",suit:"pastry",fx:"Heal 6 hearts."}];
+  render(); showEnd(false); $("end-screen").classList.add("show");
+} else {
+  newGame(0,"campaign",20261218); $("title-screen").classList.add("show");
+}
+</script>
+</body>
+</html>
